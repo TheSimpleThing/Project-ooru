@@ -41,3 +41,5 @@ See `docs/ARCHITECTURE.md` and `docs/ROADMAP.md`.
 [Project checks](https://github.com/TheSimpleThing/Project-ooru/actions/workflows/checks.yml) runs on pushes to main, pull requests, Mondays and manual dispatch. Open the failed step in Actions for findings. Semgrep scans source, Trivy checks the current files for secrets, and npm audit fails on high or critical vulnerabilities. The build includes TypeScript checks.
 
 Dependabot checks npm and GitHub Actions weekly. Review security updates before merging. If a real credential appears in a scan, revoke it immediately and remove it from the project.
+
+The optional OSM importer requires Python with `python3 -m pip install -r scripts/requirements.txt` in a virtual environment. It rejects XML document type declarations.
