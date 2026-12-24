@@ -1,0 +1,49 @@
+name: Open review PR
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: open-pr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    if: github.event.deleted == false && github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # No checkout or execution of code from the branch is needed.
+      - name: Open or reuse the branch PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          find_pr() {
+            gh api --method GET "repos/$REPO/pulls" -f state=open -f base=main \
+              -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq '.[0].html_url // empty'
+          }
+          url=$(find_pr)
+          if [[ -z "$url" ]]; then
+            ahead=$(gh api "repos/$REPO/compare/main...$GITHUB_SHA" --jq .ahead_by)
+            if [[ "$ahead" == 0 ]]; then
+              echo "Branch has no new commits to review."
+              exit 0
+            fi
+            # Another client may have opened the PR between lookup and creation.
+            if ! url=$(gh api "repos/$REPO/pulls" -f base=main -f head="$BRANCH" \
+              -f title="Review ${BRANCH:0:200}" \
+              -f body="Please review the changes and checks before manually merging into main." \
+              --jq .html_url); then
+              url=$(find_pr)
+              [[ -n "$url" ]] || exit 1
+            fi
+          fi
+          echo "$url" | tee -a "$GITHUB_STEP_SUMMARY"
