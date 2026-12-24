@@ -6,7 +6,7 @@ Open a local AI coding agent with terminal access in the folder where you keep p
 
 > Set up Project Ooru on this computer for **game development and Blender asset creation**. Read https://github.com/TheSimpleThing/Project-ooru/blob/main/STARTUP.md and the repository’s AGENTS.md. If needed, install Git and clone https://github.com/TheSimpleThing/Project-ooru.git into a new folder. Use the checked-out instructions for this revision. Detect my OS, architecture, tools and existing configuration. Explain what is missing and why, then install the required free tools and plugins for the selected tasks. Reuse working installations. Preserve my projects, settings and credentials. Run the verification steps, fix setup failures where possible and report what passed, what changed, and any manual steps left. Skip unrelated optional tools, paid services and asset downloads. Do not commit or push during setup.
 
-For a smaller install, change the bold phrase to **game development only**. Add **map editing**, **video**, **GitHub administration** or **macOS sign generation** when needed. If starting without an agent, install [Codex](https://developers.openai.com/codex/cli/) or another local agent first. With Node and npm already installed, the Codex CLI route is `npm install -g @openai/codex`, then `codex`. Complete sign-in in the application.
+For a smaller install, change the bold phrase to **game development only**. Add **map editing**, **video**, **GitHub administration** or **sign generation** when needed. If starting without an agent, install [Codex](https://developers.openai.com/codex/cli/) or another local agent first. With Node and npm already installed, the Codex CLI route is `npm install -g @openai/codex`, then `codex`. Complete sign-in in the application.
 
 ## 1. Inspect before installing
 
@@ -65,7 +65,7 @@ Never use `scripts/build_*.py` as installation tests. Some assume a fresh defaul
 | Map editing | Install [Python 3](https://www.python.org/downloads/). Use the isolated environment below for `defusedxml`. The game ships with map data. Running the importer overwrites `src/map/mohanur.json`. |
 | Video | Install [FFmpeg](https://ffmpeg.org/download.html) with ffprobe, for example `brew install ffmpeg` or `sudo apt install ffmpeg`. Check `ffmpeg -version` and `ffprobe -version`. See the workflow for encoding. |
 | GitHub administration | Install [GitHub CLI](https://cli.github.com/) for PRs and workflow inspection. Check `gh auth status`, use `gh auth login` if needed, then `gh run list --limit 3`. Repository security scans run on GitHub. No local scanner plugins are required. |
-| macOS sign generation | Install Apple command line tools with `xcode-select --install` if missing. Verify `swiftc -typecheck scripts/bus_signs.swift`. The generator uses AppKit. Existing assets work on other systems. |
+| sign generation | Run `npm run check:signs` and `npm run signs`. Follow the [sign export guide](docs/bus_signs.md). The font is included in development dependencies. |
 | Motion, realistic characters, scans or sound | Consult [Tools workflow](docs/tools_workflow.md) first. Check platform, hardware, licences and agent integrations. Only install Kimodo, Unreal Engine, MetaHuman or audio plugins on explicit request. Get approval for specific external assets. |
 
 For map editing on macOS or Linux, run from the repository root.

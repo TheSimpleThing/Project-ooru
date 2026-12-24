@@ -26,6 +26,8 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
+      - run: npm run check:signs
+      - run: node scripts/check_bus_stand.mjs
       - run: npm run build
 
   security:
@@ -67,12 +69,3 @@ jobs:
         with:
           persist-credentials: false
       - run: pipx run --spec pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r scripts/requirements.txt
-
-  swift:
-    runs-on: macos-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: swiftc -typecheck scripts/bus_signs.swift
