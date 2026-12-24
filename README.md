@@ -63,4 +63,4 @@ Dependabot checks npm and GitHub Actions weekly. Review security updates before 
 
 The optional OSM importer requires Python with `python3 -m pip install -r scripts/requirements.txt` in a virtual environment. It rejects XML document type declarations.
 
-GitHub also runs extended CodeQL analysis and scans for secrets. Pull requests fail dependency review if they introduce a known vulnerability of moderate severity or higher. The Python audit checks the pinned importer requirements, and a standard macOS runner typechecks the Swift sign generator. See [Security](SECURITY.md) for private reporting.
+GitHub also runs extended CodeQL analysis and scans for secrets. Pull requests fail dependency review if they introduce a known vulnerability of moderate severity or higher. The Python audit checks the pinned importer requirements, and the Linux build typechecks the [Tamil sign generator](docs/bus_signs.md). See [Security](SECURITY.md) for private reporting.

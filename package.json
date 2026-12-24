@@ -8,12 +8,15 @@
     "push:review": "node scripts/push_review.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "signs": "vite --host 127.0.0.1 --open /scripts/bus_signs.html",
+    "check:signs": "tsc --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module esnext --moduleResolution bundler --types vite/client scripts/bus_signs.ts"
   },
   "dependencies": {
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@fontsource/noto-sans-tamil": "5.3.1",
     "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"

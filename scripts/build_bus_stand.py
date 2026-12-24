@@ -19,6 +19,11 @@ cam.data.clip_end=300
 cam.data.ortho_scale=103
 cam.location=(70,-65,76)
 cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
+atlas=b.data.images.load(str(out/'signs/bus_signs.png'))
+atlas_width,atlas_height=atlas.size
+if atlas_width != 2048 or atlas_height not in (1024,2048):
+    raise ValueError('Expected a 2048 x 1024 or legacy 2048 x 2048 bus sign atlas')
+atlas.pack()
 parts={}
 def frame(name,x=0,z=0,a=0):
     global group,X,Z,c,s
@@ -48,8 +53,7 @@ def finish(name):
         geo.from_pydata(v,[],f)
         if col=='Signs':
             tex=mat.node_tree.nodes.new('ShaderNodeTexImage')
-            tex.image=b.data.images.load(str(out/'signs/bus_signs.png'))
-            tex.image.pack()
+            tex.image=atlas
             mat.node_tree.links.new(tex.outputs[0],bs.inputs[0])
             uv=geo.uv_layers.new()
             for loop,coord in zip(uv.data,uvs[g]):loop.uv=coord
@@ -85,8 +89,10 @@ def paint(col,x,z,h,w,t):
     mesh(col,[(x+u*w,z,h+v*t) for u,v in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]],[(0,1,2,3)])
 def sign(i,x,z,h,w,t):
     mesh('Signs',[(x+u*w,z,h+v*t) for u,v in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]],[(0,1,2,3)])
-    a,y,W,H=(0,1792,2048,256) if i<0 else (i%4*512,1664-i//4*128,512,128)
-    uvs.setdefault(group,[]).extend(((a+5+u*(W-10))/2048,(y+5+v*(H-10))/2048) for u,v in [(0,0),(1,0),(1,1),(0,1)])
+    # Canvas rows start at the top. Blender UVs start at the bottom.
+    a,top,W,H=(0,0,2048,256) if i<0 else (i%4*512,256+i//4*128,512,128)
+    y=atlas_height-top-H
+    uvs.setdefault(group,[]).extend(((a+5+u*(W-10))/atlas_width,(y+5+v*(H-10))/atlas_height) for u,v in [(0,0),(1,0),(1,1),(0,1)])
 def wheel(x,z,h,r,w):
     n=10
     mesh(ink,[(x+k,z+r*m.sin(i*m.tau/n),h+r*m.cos(i*m.tau/n)) for k in [-w/2,w/2] for i in range(n)],
