@@ -4,15 +4,19 @@ My dream game development project.
 
 Stylized 3D isometric village life simulation inspired by Mohanur, Tamil Nadu. This repo is built **milestone by milestone** in the browser with TypeScript, Vite, and Three.js (`WebGPURenderer`).
 
+## New computer setup
+
+Open the [Startup guide](STARTUP.md) and paste its first prompt into Codex or another local AI agent.
+
 ## Prerequisites
 
-- Node.js 20+ (LTS recommended)
+- Node.js 24 LTS with npm (matches CI)
 - A desktop browser with WebGPU or WebGL 2 (Chrome, Edge, Safari recent versions)
 
 ## Commands
 
 ```bash
-npm install
+npm ci --ignore-scripts
 npm run dev        # http://localhost:5173 (default Vite port)
 npm run typecheck
 npm run build
