@@ -1,0 +1,230 @@
+.game-menu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #163d32;
+  text-align: center;
+  background: linear-gradient(#fff3be50, #24483215 52%, #10382e66);
+  backdrop-filter: blur(2px);
+  overflow: auto;
+}
+.game-menu[hidden],
+.game-menu [hidden] {
+  display: none;
+}
+.menu-sheet {
+  width: min(344px, 90vw);
+  padding: 32px 0 36px;
+  background: #fff6ddeb;
+  border-radius: 38px 38px 20px 20px;
+  border: 2px solid #fff8de;
+  box-shadow:
+    0 18px 56px #17342647,
+    inset 0 0 0 6px #fff7e1,
+    inset 0 0 0 7px #bc945978;
+}
+.menu-title span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #9e4829;
+  font: bold 19px system-ui;
+}
+.menu-title span::before,
+.menu-title span::after {
+  content: '';
+  background: #b67346;
+  width: 37px;
+  height: 1px;
+}
+.menu-title h1 {
+  font:
+    bold min(74px, 18vw)/1 Georgia,
+    serif;
+  margin: 0;
+  letter-spacing: -0.07em;
+  padding-right: 0.06em;
+}
+.menu-title div {
+  font:
+    italic 22px Georgia,
+    serif;
+  margin: 3px 0 28px;
+}
+.menu-choices {
+  --step: 64px;
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: 60%;
+  margin: auto;
+}
+.game-menu button {
+  cursor: pointer;
+  border-radius: 14px;
+  background: #fffdf1;
+  color: inherit;
+  font:
+    bold 21px Georgia,
+    serif;
+  height: 52px;
+  border: 1px solid #ceb98b;
+  box-shadow: 0 3px #cfb885;
+}
+.game-menu button.active,
+.menu-settings button:hover {
+  background: #194c3f;
+  color: #fff8d8;
+  border-color: #194c3f;
+  box-shadow: 0 3px #0f3029;
+}
+.game-menu button:focus-visible {
+  outline: 2px solid #bd692f;
+  outline-offset: 4px;
+}
+.ant {
+  position: absolute;
+  right: calc(100% + 7px);
+  top: 0;
+  transform: translateY(calc(var(--row) * var(--step)));
+  transition: transform 0.33s cubic-bezier(0.36, 0.04, 0.55, 1);
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 1px #61361030);
+}
+.ant svg {
+  display: block;
+  transform: rotate(90deg);
+  transition: transform 0.16s;
+}
+.ant.walking svg {
+  transform: rotate(0deg);
+}
+.ant.walking.down svg {
+  transform: rotate(180deg);
+}
+.ant.walking :is(.legs-a, .legs-b) {
+  transform-origin: 24px 28px;
+  animation: stride 0.09s linear alternate infinite;
+}
+.ant.walking .legs-b {
+  animation-direction: alternate-reverse;
+}
+@keyframes stride {
+  from {
+    transform: rotate(-13deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+.menu-settings label {
+  display: block;
+  margin: 20px 0 28px;
+  font-size: 14px;
+}
+.menu-settings input {
+  accent-color: #194c3f;
+}
+.menu-settings button {
+  padding: 0 22px;
+}
+@media (max-height: 475px) {
+  .menu-sheet {
+    padding: 14px 0 20px;
+  }
+  .menu-title h1 {
+    font-size: 40px;
+  }
+  .menu-title div {
+    font-size: 17px;
+    margin-bottom: 12px;
+  }
+  .menu-title span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ant,
+  .ant svg {
+    transition: none;
+  }
+  .ant.walking svg {
+    transform: rotate(90deg);
+  }
+  .ant.walking :is(.legs-a, .legs-b) {
+    animation: none;
+  }
+}
+.menu-sheet:has(.menu-settings:not([hidden])) {
+  width: min(380px, 94vw);
+  margin: 12px auto;
+  padding: 22px 0;
+}
+.menu-sheet:has(.menu-settings:not([hidden])) .menu-title {
+  display: none;
+}
+.menu-settings {
+  padding: 0 24px;
+  font: 14px system-ui;
+}
+.menu-settings h2 {
+  margin: 0;
+  font: bold 27px Georgia;
+}
+.menu-settings fieldset {
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid #c7b68d;
+  border-radius: 16px;
+}
+.menu-settings legend {
+  font: bold 18px Georgia;
+  padding: 0 8px;
+}
+.menu-settings label {
+  margin: 10px 0;
+}
+.menu-settings fieldset label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.menu-settings input:not([type='checkbox']),
+.menu-settings select {
+  box-sizing: border-box;
+  width: 58%;
+  padding: 4px 7px;
+  height: 32px;
+  font: inherit;
+  color: inherit;
+  background: #fffdf1;
+  border: 1px solid #ceb98b;
+  border-radius: 8px;
+}
+.menu-settings input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.menu-settings p {
+  line-height: 1.45;
+  font-size: 13px;
+}
+.menu-settings button {
+  width: 100%;
+  height: 40px;
+  font-size: 17px;
+}
+.menu-settings .back {
+  margin-top: 10px;
+}
+.home-view header strong {
+  display: block;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

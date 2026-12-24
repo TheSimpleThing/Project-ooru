@@ -1,0 +1,32 @@
+---
+description: TypeScript and Three.js conventions for OORU Mohanur
+globs: "**/*.{ts,tsx,css,html}"
+alwaysApply: false
+---
+
+# Coding standards
+
+## TypeScript
+
+- `strict` mode; avoid `any` unless justified in a comment
+- Prefer named exports and small modules over large god-files
+- Meaningful names (`createVillagePrototypeScene`, not `initStuff`)
+- Use `unknown` in catch blocks; narrow with `instanceof Error`
+
+## Three.js
+
+- Use **`three/webgpu`** imports for renderer, scene graph, and built-in materials in this project
+- Do **not** add custom `ShaderMaterial` / `onBeforeCompile` hacks on WebGPURenderer without migrating to node materials/TSL
+- World building functions return scenes/groups; **core** owns renderer, camera, and loop
+- Enable shadows only where needed (`castShadow` / `receiveShadow` on meshes, configure directional light shadow camera)
+- Cap `devicePixelRatio` on high-DPI displays (e.g. `Math.min(devicePixelRatio, 2)`)
+
+## Files and assets
+
+- Create files when functionality appears; avoid unused boilerplate
+- Static assets under `public/assets/{models,textures,audio}/`
+
+## Commits
+
+- Do not commit unless the user asks
+- Do not commit secrets or `.env`

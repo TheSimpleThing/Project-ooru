@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 180">
+  <style>
+    .pass {animation: pass 7.5s linear infinite}
+    .train {animation-delay:-1.55s}
+    .bus {animation-delay:-6.55s}
+    .tractor {animation-delay:-4.05s}
+    @keyframes pass {
+      0% {transform:translateX(-388px)}
+      41.333% {transform:translateX(388px)}
+      100% {transform:translateX(388px)}
+    }
+    .wave {animation: ripple 3s ease-in-out infinite alternate}
+    @keyframes ripple {to {transform:translateX(16px)}}
+    @media (prefers-reduced-motion:reduce) {
+      .pass,.wave {animation:none}
+      .bus,.tractor {display:none}
+    }
+  </style>
+  <defs>
+    <g id="palm">
+      <path d="M0 0Q10-36 1-74L5-73Q16-34 7 0" fill="#765331"/>
+      <path fill="#246752" d="M3-72Q-20-89-34-62L-20-69L-21-65L-3-71Q-24-63-19-43L-9-57L-9-53L3-70Q6-54 20-49L15-60L21-57L8-71Q28-71 35-61Q30-86 7-75Q20-88 27-86Q14-96 3-77Q-8-98-26-88Q-7-85 3-72"/>
+    </g>
+    <g id="wheel">
+      <circle r="8" fill="#19373b"/><circle r="4.3" fill="#ede2bb"/><circle r="2" fill="#526565"/>
+    </g>
+    <g id="glass" fill="#214554">
+      <rect width="13" height="12" rx="2"/><rect x="17" width="13" height="12" rx="2"/>
+      <rect x="34" width="13" height="12" rx="2"/><rect x="51" width="13" height="12" rx="2"/>
+    </g>
+    <g id="coach">
+      <rect y="5" width="112" height="34" rx="4" fill="#296497"/>
+      <path d="M0 8Q0 2 6 2H106Q112 2 112 8M0 12H112V28H0" fill="#bce0df"/>
+      <use href="#glass" x="22" y="14"/>
+      <path d="M8 12H17V37H8ZM92 12H102V37H92Z" fill="#16445d"/>
+      <use href="#wheel" transform="translate(15 40) scale(.75)"/>
+      <use href="#wheel" transform="translate(92 40) scale(.75)"/>
+    </g>
+  </defs>
+  <circle cx="288" cy="70" r="47" fill="#ffe178"/>
+  <path d="M0 97Q54 83 93 86T175 76Q228 51 278 78T386 75T480 71V130H0" fill="#80b783"/>
+  <path d="M0 112Q75 65 189 98T387 92T480 91V132H0" fill="#56986b"/>
+  <path d="M0 99Q97 129 238 105T480 106V135H0" fill="#d1d970"/>
+  <g fill="none" stroke="#417964" stroke-width="2.4" stroke-linecap="round">
+    <path d="M176 43q7-3 11 4q3-8 10-8m9-12q6-1 9 4q3-7 9-7m-8 29q4-2 7 2q2-5 6-5"/>
+  </g>
+  <use href="#palm" transform="translate(97 127) rotate(-9) scale(1.14)"/>
+  <use href="#palm" transform="translate(114 126) rotate(11) scale(.77)"/>
+  <use href="#palm" transform="translate(388 129) rotate(7) scale(.93)"/>
+  <path fill="#498868" d="M0 121H480V141H0"/>
+  <path stroke="#254b42" stroke-width="5" d="M0 130H480"/>
+  <path fill="#74c8ba" d="M0 136Q167 140 298 136T480 136V151Q354 143 257 159T0 149"/>
+  <path class="wave" stroke="#e4f0c2" stroke-width="2.6" stroke-linecap="round" d="M75 145h48m15 0h15m35 9h42m25-9h59m-12 8h22m54-10h25"/>
+  <g class="pass train">
+    <g transform="translate(75 82)">
+      <path stroke="#253d40" stroke-width="5" d="M5 35H310"/>
+      <use href="#coach"/><use href="#coach" x="117"/>
+      <path d="M248 4l16-13-22-7h22" stroke="#374c49" stroke-width="3" fill="none"/>
+      <path d="M234 39V7H291V1H318L326 20V39" fill="#ffefcc"/>
+      <path fill="#ce4c30" d="M234 24H326V35H234ZM288 0H319V5H288Z"/>
+      <path fill="#244957" d="M299 7H316L321 19H299ZM242 12H282V19H242Z"/>
+      <use href="#wheel" transform="translate(249 40) scale(.75)"/>
+      <use href="#wheel" transform="translate(308 40) scale(.75)"/>
+    </g>
+  </g>
+  <g class="pass bus">
+    <g transform="translate(176 77)">
+      <rect x="18" width="80" height="6" rx="3" fill="#346063"/>
+      <rect y="4" width="128" height="40" rx="7" fill="#bf4129"/>
+      <path fill="#ffdfa0" d="M0 11H128V29H0ZM0 34H128V37H0Z"/>
+      <use href="#glass" x="8" y="14"/>
+      <path fill="#213e49" d="M76 14H89V26H76ZM94 12H106V42H94ZM111 12H128V27H111Z"/>
+      <path stroke="#ffefae" stroke-width="4" d="M121 33H128"/>
+      <use href="#wheel" x="22" y="43"/><use href="#wheel" x="109" y="43"/>
+    </g>
+  </g>
+  <g class="pass tractor">
+    <g transform="translate(166 76)">
+      <path fill="#e6ad42" d="M2 28L7 15L20 13L25 3L47 6L61 26Z"/>
+      <path stroke="#354945" stroke-width="4" d="M35 39H94M121 30V8M85 7V36"/>
+      <path fill="#ac6339" d="M0 22H61L56 40H5Z"/>
+      <path stroke="#edb56e" stroke-width="2" d="M4 28H58M5 34H56"/>
+      <use href="#wheel" x="27" y="44"/>
+      <path fill="#255649" d="M72 1H111V7H72Z"/>
+      <path fill="#318751" d="M70 25H105V20H141V41H77Z"/>
+      <path fill="#ffcb52" d="M106 25H141V29H106Z"/>
+      <path fill="#344b45" d="M135 30H142V40H135Z"/>
+      <use href="#wheel" transform="translate(86 37) scale(1.95)"/>
+      <use href="#wheel" x="135" y="44"/>
+    </g>
+  </g>
+</svg>

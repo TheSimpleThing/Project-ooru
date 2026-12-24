@@ -1,0 +1,76 @@
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  color: #143f38;
+  background:
+    radial-gradient(ellipse at 50% 15%, #fff9dca6, transparent 63%),
+    linear-gradient(
+      165deg,
+      #fff1c6 3%,
+      #dbe7a1 39%,
+      #9ed199 57%,
+      #6bc4ae 72%,
+      #328fa4
+    );
+  transition: opacity 320ms ease-out;
+}
+#loading.ready {
+  opacity: 0;
+  pointer-events: none;
+}
+.journey {
+  text-align: center;
+  width: min(88vw, 500px, 115svh);
+}
+.journey > span {
+  font: 600 clamp(14px, 4vw, 19px) system-ui;
+}
+.journey h1 {
+  margin: 3px 0 0;
+  font:
+    bold min(6.9vw, 39px, 8.5svh)/1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.journey img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+.journey p {
+  margin: 10px 0 0;
+  text-transform: uppercase;
+  font: bold 12px system-ui;
+  letter-spacing: 0.23em;
+}
+.journey p span {
+  position: absolute;
+  overflow: hidden;
+  animation: dots 1.3s steps(4) infinite;
+}
+@keyframes dots {
+  from {
+    width: 0;
+  }
+  to {
+    width: 2.5em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading {
+    transition: none;
+  }
+  .journey p span {
+    animation: none;
+  }
+}

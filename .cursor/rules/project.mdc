@@ -1,0 +1,45 @@
+---
+description: Project OORU — Chapter Mohanur vision, stack, and workflow
+alwaysApply: true
+---
+
+# Project OORU — Chapter Mohanur
+
+## Vision
+
+Stylized 3D isometric open-world **village life simulation** inspired by Mohanur, Tamil Nadu, India. Build **incrementally**; each milestone must stay **playable in the browser**. Do not scope-creep (no full open world, ECS, streaming, or backend unless explicitly requested).
+
+## Stack
+
+- **TypeScript**, **Vite**, **Three.js** (`import from 'three/webgpu'`)
+- **WebGPURenderer** with WebGL 2 fallback; `await renderer.init()` before feature checks; prefer `setAnimationLoop()` for the render loop
+- **UI**: HTML/CSS first; **Blender/Rapier** only when introduced
+- **Git** for version control
+
+## Architecture boundaries
+
+| Folder | Responsibility |
+|--------|----------------|
+| `src/core/` | App lifecycle, renderer, camera, resize — not gameplay |
+| `src/world/` | Scene content: terrain, props, lighting setup for worlds |
+| `src/player/` | Player input and avatar (when added) |
+| `src/systems/` | Game systems: time, inventory, NPC logic (when added) |
+| `src/styles/` | Global CSS |
+
+Gameplay logic must not live inside renderer setup. Avoid new dependencies unless justified.
+
+## Teaching (human is a beginner)
+
+When introducing meaningful concepts, include: technical definition, everyday analogy, how it applies to OORU, brief code walkthrough, and one small learning experiment. Prefer clarity over dumping code.
+
+## Workflow per milestone
+
+1. Explain goal and concepts → 2. Plan and list files → 3. Smallest working implementation → 4. Verify (`npm run typecheck`, `npm run build`, browser check) → 5. Update `docs/` → 6. **Wait for user approval** before the next milestone.
+
+## Verification before “done”
+
+Run `npm run typecheck` and `npm run build`. Do not claim success without running these. Check renderer init and resize when possible.
+
+## Documentation
+
+Keep `docs/GAME_DESIGN.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `LEARNING_LOG.md` aligned with milestones and architectural decisions.
