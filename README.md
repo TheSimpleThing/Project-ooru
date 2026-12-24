@@ -23,6 +23,21 @@ npm run build
 npm run preview    # serve production build locally
 ```
 
+## Publishing changes for review
+
+Start each new task from a clean checkout. Choose a unique branch name.
+
+```sh
+git fetch origin main
+git switch -c feature/my-change origin/main
+# Edit, run checks, stage the intended files and commit.
+npm run push:review
+```
+
+The command publishes the current topic branch. If you committed on local main, it creates a review branch first and leaves local main intact. Start the next task from origin/main after the owner merges. A plain push to main is blocked by GitHub.
+
+[Open review PR](.github/workflows/open_pr.yml) opens a [pull request](https://github.com/TheSimpleThing/Project-ooru/pulls) for each new branch with changes in this repository. Pushing updates to that branch updates its PR. Check that the PR exists. If automation fails, follow [AGENTS.md](AGENTS.md). Only the owner reviews and merges manually. Fork contributors must open a PR from their fork.
+
 ## Project layout
 
 See `docs/ARCHITECTURE.md` and `docs/ROADMAP.md`.

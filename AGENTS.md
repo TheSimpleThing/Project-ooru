@@ -1,5 +1,11 @@
 # Project MOHANUR – AI Development Instructions
 
+## Mandatory pull request workflow
+
+- Fetch `origin/main`, inspect the working tree and create a fresh topic branch for each task before editing. Preserve unrelated work. Never push directly to main, bypass protections or force-push.
+- Commit only the requested changes. Run `npm run push:review` to publish. Further commits for the same review belong on the same branch.
+- Verify the open PR targeting main and give the owner its URL. If automation is missing or fails, check for an existing PR before using `gh pr create --base main --fill`. Never approve, enable auto-merge or merge on the owner's behalf. The owner reviews and merges manually.
+
 ## Project vision
 
 Create a stylized, isometric, browser-based open-world simulation game inspired by Mohanur, Tamil Nadu, India.

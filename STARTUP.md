@@ -84,6 +84,10 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -c "from defusedxml import ElementTree"
 ```
 
-## 5. Report the result
+## 5. Future changes
+
+After setup, follow the [mandatory pull request workflow](AGENTS.md). Create a topic branch for each task, commit and run `npm run push:review`. GitHub handles PR creation remotely. No local hook is required. Send the owner the PR link and leave merging to them.
+
+## 6. Report the result
 
 Run `git status -sb` again and compare it with the starting state. Report the checkout path and revision, OS and tool versions, installed or reused components, build and player check results, browser test, Blender connection if selected, and any skipped or blocked steps. Give the exact next command or UI action for each blocker. Omit credentials. Mark untested steps explicitly.
