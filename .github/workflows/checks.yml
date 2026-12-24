@@ -1,11 +1,10 @@
 name: Project checks
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: '17 4 * * 1'
+    - cron: '17 4 * * *'
 
 permissions:
   contents: read
@@ -47,3 +46,33 @@ jobs:
         run: |
           pipx run --spec semgrep==1.190.0 semgrep scan --metrics=off --disable-version-check \
             --config p/default --error src scripts vite.config.ts
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+
+  python-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx run --spec pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r scripts/requirements.txt
+
+  swift:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swiftc -typecheck scripts/bus_signs.swift

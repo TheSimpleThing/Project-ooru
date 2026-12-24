@@ -38,8 +38,10 @@ See `docs/ARCHITECTURE.md` and `docs/ROADMAP.md`.
 
 ## Security checks
 
-[Project checks](https://github.com/TheSimpleThing/Project-ooru/actions/workflows/checks.yml) runs on pushes to main, pull requests, Mondays and manual dispatch. Open the failed step in Actions for findings. Semgrep scans source, Trivy checks the current files for secrets, and npm audit fails on high or critical vulnerabilities. The build includes TypeScript checks.
+[Project checks](https://github.com/TheSimpleThing/Project-ooru/actions/workflows/checks.yml) runs on pushes to any branch, pull requests, daily at 04:17 UTC and manual dispatch. Open the failed step in Actions for findings. Semgrep scans source, Trivy checks the current files for secrets, and npm audit fails on high or critical vulnerabilities. The build includes TypeScript checks.
 
 Dependabot checks npm and GitHub Actions weekly. Review security updates before merging. If a real credential appears in a scan, revoke it immediately and remove it from the project.
 
 The optional OSM importer requires Python with `python3 -m pip install -r scripts/requirements.txt` in a virtual environment. It rejects XML document type declarations.
+
+GitHub also runs extended CodeQL analysis and scans for secrets. Pull requests fail dependency review if they introduce a known vulnerability of moderate severity or higher. The Python audit checks the pinned importer requirements, and a standard macOS runner typechecks the Swift sign generator. See [Security](SECURITY.md) for private reporting.
