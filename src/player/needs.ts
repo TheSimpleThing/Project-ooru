@@ -56,7 +56,7 @@ export function createNeeds() {
     sinceSave = 0;
   }
   function reset() {
-    Object.assign(values, initialNeeds);
+    for (const key of keys) values[key] = initialNeeds[key];
     unwashed = 0;
     save();
   }

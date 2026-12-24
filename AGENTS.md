@@ -6,7 +6,7 @@ Create a stylized, isometric, browser-based open-world simulation game inspired 
 
 ## Technology
 
-Use [Tools workflow](docs/tools_workflow.md) for tool setup, asset sourcing, motion and review videos.
+Use [Startup guide](STARTUP.md) for new computer setup and [Tools workflow](docs/tools_workflow.md) for production tools, asset sourcing, motion and review videos.
 
 Use Three.js, TypeScript and Vite for the game. Create assets in Blender using Blender MCP and deliver game models in GLB/glTF format.
 

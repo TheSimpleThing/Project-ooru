@@ -1,12 +1,12 @@
 """Convert the local Mohanur OSM extract to compact map data without edit metadata."""
 import json
 import sys
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
 from math import cos, radians
 from pathlib import Path
 from collections import Counter
 
-root = ET.parse(Path(sys.argv[1]).expanduser()).getroot()
+root = ET.parse(Path(sys.argv[1]).expanduser(), forbid_dtd=True).getroot()
 origin = [78.1387557, 11.0607317]
 nodes = {n.get('id'): n for n in root.findall('node')}
 
