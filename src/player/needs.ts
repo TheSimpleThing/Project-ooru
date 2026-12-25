@@ -1,4 +1,5 @@
 import type { GardenEvent } from '../map/crops';
+import { secondsPerHour, sleepHoursPerSecond } from '../map/world_clock';
 export const initialNeeds = {
   health: 100,
   stamina: 90,
@@ -82,7 +83,7 @@ export function createNeeds() {
     clamp(values);
     save();
   }
-  function update(activity: Activity, dt: number, distance = 0, elapsed?: number) {
+  function update(activity: Activity, frameSeconds: number, distance = 0, elapsed?: number) {
     if (lost()) return;
     const previousLevel = level();
     const previousHealth = values.health;
@@ -92,12 +93,11 @@ export function createNeeds() {
     const sitting = activity === 'watching' || activity === 'sitting';
     const lying = activity === 'lying';
     const effort = distance * (activity === 'stairs' ? 2.3 : 1);
-    // One game hour lasts 30 seconds awake, or half a second asleep.
-    const hours = sleeping ? dt * 2 : dt / 30;
-    // Use the unwrapped clock for hygiene, including accelerated sleep and slow frames.
-    const elapsedHours = Math.max(0, elapsed ?? hours);
-    const criticalHours = Math.max(0, elapsedHours - Math.max(0, criticalAt - unwashed));
-    unwashed = Math.min(deadline, unwashed + elapsedHours);
+    const rate = sleeping ? sleepHoursPerSecond : 1 / secondsPerHour;
+    const hours = Math.max(0, elapsed ?? frameSeconds * rate);
+    const dt = hours / rate;
+    const criticalHours = Math.max(0, hours - Math.max(0, criticalAt - unwashed));
+    unwashed = Math.min(deadline, unwashed + hours);
     n.fullness -= hours * (sleeping ? 4 : 6) + effort * 0.055;
     if (sleeping) {
       n.stamina += hours * 25;
@@ -142,7 +142,7 @@ export function createNeeds() {
     }
     if (lost()) n.health = n.mood = 0;
     clamp(n);
-    sinceSave += dt;
+    sinceSave += frameSeconds;
     if (sinceSave >= 5 || previousLevel !== level() || lost()) save();
   }
   function pace() {

@@ -1,5 +1,6 @@
 import { forecourt, forecourtWidth, parkingLines, stationModel } from './railway';
 import { createJourney, parked } from './station_journey';
+import { daylight } from './diorama';
 import * as T from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createHomeWalker } from '../player/home_walker';
@@ -37,8 +38,8 @@ export function createStationView(panel: HTMLElement, goHome: () => void, goBus:
   const walker = createHomeWalker();
   const player = { root: walker.root, moveSpeed: 4 };
   const pos = walker.root.position;
-  const sun = new T.DirectionalLight(0xffedd1, 2.1);
-  sun.position.set(-17, 29, 18);
+  const sun = new T.DirectionalLight();
+  sun.position.set(0, 60, 0);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left:-49, right:49, bottom:-35, top:35, far:110 });
@@ -48,7 +49,7 @@ export function createStationView(panel: HTMLElement, goHome: () => void, goBus:
   field.rotation.x = -Math.PI / 2;
   field.position.y = -.9;
   field.receiveShadow = true;
-  scene.background = new T.Color(0xe8dfc4);
+  const setLightingTime = daylight(scene, false, sun);
   const approachRoad = new T.Mesh(
     new T.PlaneGeometry(68, forecourtWidth), new T.MeshLambertMaterial({ color: '#879188' }),
   );
@@ -56,7 +57,7 @@ export function createStationView(panel: HTMLElement, goHome: () => void, goBus:
   approachRoad.position.set(-16, 0, forecourt.z);
   approachRoad.receiveShadow = true;
   scene.add(approachRoad, parkingLines(.005));
-  scene.add(field, walker.root, sun, new T.HemisphereLight(0xfff9ef,0xe1c4a1,1.65));
+  scene.add(field, walker.root);
   const controls = document.createElement('div');
   controls.className = 'station-controls';
   controls.innerHTML = '<span role="status"></span><button>Entrance</button><button>Platform 1</button><button>Platforms 2 &amp; 3</button>';
@@ -186,9 +187,11 @@ export function createStationView(panel: HTMLElement, goHome: () => void, goBus:
       console.error(error);
     }
   }
-  function update(dt: number, input: KeyboardMovementInput) {
+  function update(dt: number, input: KeyboardMovementInput, hour: number) {
+    setLightingTime(hour);
     if (!ready) return;
     if (playing && journey) {
+      journey.setHomeTime(hour);
       const label = onArrival ? journey.returnDrive(dt) : journey.update(dt);
       if (!label) complete();
       else if (status.textContent !== label) status.textContent = label;

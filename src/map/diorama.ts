@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu';
+import { worldHour } from './world_clock';
 
 export const palette = {
   plaster: '#fae8c7',
@@ -20,14 +21,13 @@ export function finishModel(model: T.Group) {
   });
 }
 
-export function daylight(scene: T.Scene, shadows: boolean) {
-  const sun = new T.DirectionalLight();
+export function daylight(scene: T.Scene, house: boolean, sun = new T.DirectionalLight()) {
   const sky = new T.HemisphereLight();
   const horizon = new T.Color();
   scene.background = horizon;
   scene.add(sun, sun.target, sky);
   const lamps: T.PointLight[] = [];
-  if (shadows) {
+  if (house) {
     sun.castShadow = true;
     Object.assign(sun.shadow.camera, {
       left: -18, right: 18, top: 18, bottom: -18, near: 0.1, far: 75,
@@ -53,14 +53,15 @@ export function daylight(scene: T.Scene, shadows: boolean) {
   const nightSky = new T.Color(0x819dd2);
   const nightGround = new T.Color(0x49466c);
   const nightHorizon = new T.Color(0x152342);
-  return (hour: number, streetX = 0) => {
+  const radius = Math.max(36, sun.position.length());
+  function setTime(hour: number, streetX = 0) {
     const angle = (hour - 6) * Math.PI / 12;
     const elevation = Math.sin(angle);
     const day = T.MathUtils.smoothstep(elevation, -0.24, 0.23);
     const dusk = 1 - T.MathUtils.smoothstep(Math.abs(elevation), 0, 0.48);
     // Keep one filtered shadow map. At night the same light tracks the moon.
     sun.position.set(-Math.cos(angle), 0.17 + Math.abs(elevation), 0.51 * elevation)
-      .normalize().multiplyScalar(36);
+      .normalize().multiplyScalar(radius);
     sun.target.position.x = streetX;
     sun.position.x += streetX;
     sun.color.setHex(0xffefd3).lerp(amber, dusk * 0.86).lerp(moon, 1 - day);
@@ -73,7 +74,9 @@ export function daylight(scene: T.Scene, shadows: boolean) {
     horizon.setHex(0xd6c5a1).lerp(amber, dusk * 0.6).lerp(nightHorizon, 1 - day);
     for (const lamp of lamps) lamp.intensity = (1 - day) * 8;
     return 1 - day;
-  };
+  }
+  setTime(worldHour());
+  return setTime;
 }
 
 function painted(width: number, height: number) {

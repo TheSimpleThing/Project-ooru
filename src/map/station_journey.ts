@@ -65,7 +65,7 @@ export function createJourney(
   destination: 'station' | 'bus-stand' = 'station',
 ) {
   const home = new T.Scene();
-  daylight(home, true)(9);
+  const setHomeTime = daylight(home, true);
   const gate = rigGate(house);
   house.traverse(o => {
     if (/^(Canopy|Foyer_deck|Veranda_lanterns|Terrace|Upper_walls|Residence|Limestone_terrace)/.test(o.name))
@@ -304,5 +304,5 @@ export function createJourney(
     }
     return time < 25.8 ? 'Mohanur Railway Station' : '';
   }
-  return { reset, update, returnDrive, finish, get scene() { return current; } };
+  return { reset, update, returnDrive, finish, setHomeTime, get scene() { return current; } };
 }

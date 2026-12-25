@@ -93,7 +93,7 @@ export function busViews(panel: HTMLElement, mount: HTMLElement, canvas: HTMLCan
   });
   button('Walk', walk);
   button('Staff', directory.toggle);
-  const preview = button('Night', () => {
+  const preview = button('Night preview', () => {
     night = !night;
     preview.classList.toggle('chosen',night);
     preview.setAttribute('aria-pressed', String(night));

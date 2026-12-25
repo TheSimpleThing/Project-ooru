@@ -3,7 +3,7 @@ import * as T from 'three/webgpu';
 import type { createHomeWalker } from '../player/home_walker';
 import { planX as x, planZ as z, roomAt } from './house_plan';
 import { fixtures } from './home_plan.json';
-import { advanceSleep } from './world_clock';
+import { advanceSleep, secondsPerHour, sleepHoursPerSecond } from './world_clock';
 
 const spots = {
   sofa: fixtures.sofa,
@@ -161,7 +161,7 @@ export function createActivities(walker: ReturnType<typeof createHomeWalker>, ne
       broadcast(time);
     }
     if (!active) return false;
-    if (sleeping) advanceSleep(Math.min(dt, 4 - elapsed) * (2 - 1 / 30));
+    if (sleeping) advanceSleep(Math.min(dt, 4 - elapsed) * (sleepHoursPerSecond - 1 / secondsPerHour));
     elapsed += dt;
     if (sleeping && elapsed >= 4) stop();
     else if (active === 'sofa') walker.pose('sit', x(494), z(956), elapsed);

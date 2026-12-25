@@ -101,7 +101,6 @@ export function createHomeView(
   camera.position.set(-5, 14, 32);
   camera.lookAt(0, 2.8, 0);
   const setLightingTime = daylight(scene, true);
-  setLightingTime(8);
   const windows = new Set<T.MeshStandardMaterial>();
   garden(scene);
   const ground = new T.Mesh(
@@ -488,14 +487,18 @@ export function createHomeView(
         gameOver();
         return;
       }
-      if (ui.hidden) renderNeeds('idle');
       const listener = mini?.driving ? mini.position : position;
       darkness = setLightingTime(hour, ui.hidden ? 0 : listener.x);
       for (const pane of windows) pane.emissiveIntensity = darkness * 0.78;
       const clock = clockLabel(hour);
       if (clockTime.textContent !== clock.time) clockTime.textContent = clock.time;
       if (clockPeriod.textContent !== clock.period) clockPeriod.textContent = clock.period;
-      if (ui.hidden || !gate || !grille || !rearDoor || loading || bound === undefined) return;
+      if (ui.hidden || !gate || !grille || !rearDoor || loading || bound === undefined) {
+        needs.update('idle', dt, 0, elapsed);
+        renderNeeds('idle');
+        gameOver();
+        return;
+      }
       dog?.(dt, clock.period === 'Afternoon', listener);
       if (mini?.driving) {
         gate.update(dt);

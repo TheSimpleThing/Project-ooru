@@ -9,7 +9,7 @@ import { updatePlayerMovement } from '../systems/playerMovementSystem';
 import { standSpace, standSpawn } from './stand_space';
 import type { addStaff } from './stand_staff';
 import { createJourney } from './station_journey';
-import { clockLabel, worldHour } from './world_clock';
+import { clockLabel } from './world_clock';
 
 type Staff = ReturnType<typeof addStaff>;
 
@@ -204,8 +204,9 @@ export function createStandWalk(panel:HTMLElement,signal:AbortSignal,needs:Retur
       .applyQuaternion(model.quaternion));
     camera.lookAt(target);
   }
-  function update(dt:number,input:KeyboardMovementInput) {
+  function update(dt:number,input:KeyboardMovementInput,hour:number) {
     if (drive && journey) {
+      journey.setHomeTime(hour);
       const label = drive==='out' ? journey.update(dt) : journey.returnDrive(dt);
       if (label) {
         if (label!==tripLabel.textContent) tripLabel.textContent = label;
@@ -229,7 +230,7 @@ export function createStandWalk(panel:HTMLElement,signal:AbortSignal,needs:Retur
       duty = staff.duty;
       space = standSpace(duty.workers);
     }
-    const text = 'Week '+staff.duty.week+' · '+clockLabel(worldHour()).time;
+    const text = 'Week '+staff.duty.week+' · '+clockLabel(hour).time;
     if (clock.textContent!==text) clock.textContent = text;
     const wasNear = hotel.near;
     hotel.update(dt);
