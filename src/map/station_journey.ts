@@ -6,6 +6,7 @@ import * as T from 'three/webgpu';
 import { asphaltRoad } from './asphalt';
 import { daylight, finishModel } from './diorama';
 import { rigGate } from './home_view';
+import { updateNotices } from './construction_boards';
 import { parking } from './home_plan.json';
 import data from './mohanur.json';
 import type { createHomeWalker } from '../player/home_walker';
@@ -72,6 +73,7 @@ export function createJourney(
       o.visible = false;
   });
   [house, neighbours, car].forEach(finishModel);
+  updateNotices(neighbours);
   home.add(house, neighbours, asphaltRoad());
   const route = stationRoute();
   const bus = destination === 'bus-stand' ? { out:busRoute(false), back:busRoute(true) } : undefined;

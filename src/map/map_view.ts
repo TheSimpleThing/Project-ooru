@@ -1,5 +1,6 @@
 import { createStandWalk } from './stand_walk';
 import { createRoadWalk } from './road_walk';
+import { frontagePoint } from './construction_boards';
 import { busId, busViews } from './bus_stand';
 import { createStationView } from './station_view';
 import { createGameMenu, type Screen } from './game_menu';
@@ -53,6 +54,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
       <select aria-label="Go to place"><option value="">Explore places</option></select>
       <label><input type="checkbox" checked> Illustrative scenery</label></header>
       <div class="markers"></div>
+      <button class="street-site" hidden></button>
       <nav aria-label="Map controls">
         <button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button>
         <button>Overview</button><button>Centre</button>
@@ -64,7 +66,14 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
   mount.append(panel);
   const controller = new AbortController();
   const { signal } = controller;
-  const home = createHomeView(panel, canvas, signal);
+  const home = createHomeView(panel, canvas, signal, offset => {
+    const frontage = frontagePoint(offset);
+    home.returnToGate();
+    x = frontage.x;
+    z = frontage.z;
+    navigate('map');
+    walkRoads.click();
+  });
   const roads = createRoadWalk(mount);
   const visitStand = () => navigate('bus-stand');
   const station = createStationView(panel, () => navigate('house'), visitStand);
@@ -88,6 +97,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
   const menuLink = links.querySelector<HTMLButtonElement>('.menu-link')!;
   const toggle = links.querySelector<HTMLButtonElement>('.map-toggle')!;
   const content = panel.querySelector<HTMLElement>('.map-content')!;
+  const streetSite = content.querySelector<HTMLButtonElement>('.street-site')!;
   const select = panel.querySelector('select')!;
   const extra = panel.querySelector('input')!;
   const mapClock = panel.querySelector<HTMLElement>(':scope > .world-clock')!;
@@ -242,6 +252,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
     panel.querySelectorAll<HTMLButtonElement>('nav button'),
   );
   function stopRoadWalk() {
+    streetSite.hidden = true;
     if (roads.active) {
       x = roads.position.x;
       z = roads.position.z;
@@ -253,6 +264,24 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
     walkRoads.textContent = 'Walk roads';
     walkRoads.title = 'Start on the road nearest the map centre';
   }
+  function nearbySite() {
+    let best = Infinity;
+    let nearest;
+    for (const site of town!.sites) {
+      const distance = Math.hypot(site.x - roads.position.x, site.z - roads.position.z);
+      if (distance <= site.radius && distance < best) {
+        best = distance;
+        nearest = site;
+      }
+    }
+    return nearest;
+  }
+  streetSite.onclick = () => {
+    if (!roads.active || !nearbySite()?.home) return;
+    station.leaveStation();
+    home.returnToGate();
+    navigate('house');
+  };
   walkRoads.onclick = async () => {
     if (!town) return;
     if (roads.active) {
@@ -379,6 +408,10 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
   const key = (e: KeyboardEvent) => {
     if (e.target instanceof Element && e.target.closest('.game-over, .kaveri-menu')) return;
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (roads.active && e.code === 'KeyE') {
+      streetSite.click();
+      return;
+    }
     if (roads.active && (e.key === 'Escape' || e.code === 'KeyM')) {
       walkRoads.click();
       return;
@@ -464,7 +497,16 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
         const distance = walk.update(dt,input,hour) ?? 0;
         home.update(dt,input,hour,{activity:walk.activity ?? (distance ? 'walking' : 'idle'),distance});
       } else if (screen === 'map' || screen === 'village') {
-        if (roads.active) distance = roads.update(dt, input, home.needs.pace());
+        if (roads.active) {
+          distance = roads.update(dt, input, home.needs.pace());
+          const site = nearbySite();
+          streetSite.hidden = !site;
+          if (site) {
+            streetSite.disabled = !site.home;
+            const text = site.home ? 'E · Return to My House gate' : `${site.name} · UNDER CONSTRUCTIONS`;
+            if (streetSite.textContent !== text) streetSite.textContent = text;
+          }
+        }
         home.update(dt,input,hour,{activity:distance ? 'walking' : 'idle',distance});
       } else home.update(dt,input,hour);
       if (town && bus.camera) bus.update(town.staff);

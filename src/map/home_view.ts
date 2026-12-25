@@ -1,4 +1,4 @@
-import { neighbourDog } from './neighbours';
+import { neighbourDog, pavement, streetEdge } from './neighbours';
 import { createKitchenGarden } from './kitchen_garden';
 import { createNeeds, needsPanel, type Activity } from '../player/needs';
 import { vehicle } from './driving';
@@ -11,6 +11,7 @@ import { createHomeWalker, isFlight } from '../player/home_walker';
 import type { KeyboardMovementInput } from '../player/KeyboardMovementInput';
 import { asphaltRoad } from './asphalt';
 import { clockLabel, elapsedHours } from './world_clock';
+import { updateNotices } from './construction_boards';
 import * as T from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -94,6 +95,7 @@ export function createHomeView(
   panel: HTMLElement,
   canvas: HTMLCanvasElement,
   signal: AbortSignal,
+  leaveOnFoot: (offset: number) => void,
 ) {
   const scene = new T.Scene();
   scene.background = new T.Color('#d6c5a1');
@@ -343,6 +345,7 @@ export function createHomeView(
         finishModel(car);
         finishModel(library);
         finishModel(block);
+        updateNotices(block);
         dog = neighbourDog(block, signal);
         scene.add(model, car, patch.bind(library), block);
       }
@@ -450,6 +453,11 @@ export function createHomeView(
     camera,
     show,
     needs,
+    returnToGate() {
+      if (mini?.driving) mini.parkAtHome();
+      if (bound) walker.stand();
+      position.set(3.75, .005, 9.84);
+    },
     arriveByCar() {
       mini?.parkAtHome();
       if (gate?.open) gate.toggle();
@@ -518,6 +526,8 @@ export function createHomeView(
       const grilleStopped = grille.update(dt, position);
       const rearStopped = rearDoor.update(dt, position);
       const task = activities.activity();
+      const previousZ = position.z;
+      const previousX = position.x;
       const duration = task === 'sleeping' ? Math.min(dt, activities.sleepRemaining()) : dt;
       const distance = activities.update(dt) || patch.open ? 0 : walker.update(dt, input, camera, (x, z) =>
         gate!.blocks(x, z) || (position.y < .28 &&
@@ -533,6 +543,13 @@ export function createHomeView(
       if (gameOver()) return;
       renderNeeds(activity);
       framePlayer();
+      if (distance && position.z >= pavement && (
+        (previousZ < 11 && position.z >= 11) ||
+        (Math.abs(previousX) < streetEdge - 1 && Math.abs(position.x) >= streetEdge - 1)
+      )) {
+        leaveOnFoot(position.x);
+        return;
+      }
       const door = nearbyDoor();
       const stopped = door === grille ? grilleStopped : door === rearDoor ? rearStopped : blocked;
       const name = door === grille ? 'grille' : door === rearDoor ? 'rear door' : 'main gate';
@@ -557,7 +574,7 @@ export function createHomeView(
             : position.z > 2 ? 'Front terrace' : 'Terrace · Walk through the gap to the front'
           : approach
             ? 'Grille on the left · Stairs on the right'
-            : 'W A S D  ·  Walk';
+            : position.z >= pavement ? 'Walk into the street to explore Mohanur' : 'W A S D  ·  Walk';
       if (tip.textContent !== hint) tip.textContent = hint;
     },
   };
