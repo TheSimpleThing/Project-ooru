@@ -49,12 +49,80 @@ npm run dev -- --host 127.0.0.1
 
 Read [Art direction](docs/ART_DIRECTION.md) and [Tools workflow](docs/tools_workflow.md). The game already includes exported models. Skip this section for browser-only development.
 
-1. Install [Blender](https://www.blender.org/download/) for the machine’s architecture. Prefer a compatible Blender 5.x release. Launch it once to create the user preferences folder, save open work and close it before installing the add-on.
-2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for the `uvx` launcher. Use `brew install uv` on macOS with Homebrew, `winget install --id astral-sh.uv -e` on Windows or the official Linux installation instructions. Check `uvx --version`.
-3. Inspect the agent’s existing MCP servers. For Codex, use `codex mcp list`. Reuse a functioning Blender connection. For a new installation follow the [MCP for Blender package instructions](https://pypi.org/project/mcp-for-blender/). Install the Blender side with `uvx mcp-for-blender install-addon`.
-4. Register the agent side once. In Codex use `codex mcp add blender -- uvx mcp-for-blender`. In another [MCP client](https://developers.openai.com/codex/mcp/), add a local stdio server named `blender` with command `uvx` and arguments `["mcp-for-blender"]`. Merge with existing settings. Use the absolute path to uvx if the desktop app cannot find it. Restart the agent and use one client at a time.
-5. In Blender open **Edit → Preferences → Add-ons** and enable **MCP for Blender**. In the 3D viewport press **N**, find **MCP for Blender** and select **Start MCP Server** if stopped. Keep the connection local because the bridge can execute Python in Blender.
-6. With Blender open, have the agent call `get_addon_status` and `get_scene_info`. Confirm the active scene and Blender version without edits. For a protocol mismatch, update the add-on using step 3, restart Blender and reconnect. If the agent lacks MCP support, report the live integration as unavailable.
+**Already set up?** Open Blender, check that the bridge is running in **Edit → Preferences → Add-ons → MCP**, then open local Codex and skip to **Verify the connection**. You do not need to reinstall anything after a reboot.
+
+Use the [official Blender Lab MCP integration](https://www.blender.org/lab/mcp-server/). It has two parts: an add-on inside Blender and a [server](https://projects.blender.org/lab/blender_mcp) that Codex launches automatically. Both run on the same computer. No Blender Bridge subscription is needed.
+
+### Inspect before installing
+
+In Terminal (PowerShell on Windows), check the existing installation:
+
+```sh
+git --version
+uv --version
+uv tool list
+codex mcp list
+codex mcp get blender
+```
+
+A missing `blender` entry is normal on a new machine. If the entry uses `uvx mcp-for-blender`, it targets a different add-on. **Keep the Blender Lab add-on** and replace only the Codex entry below. Do not run `uvx mcp-for-blender install-addon`. If the entry is customized, record its settings privately and ask before replacing it.
+
+### Enable the Blender side
+
+1. Install [Blender](https://www.blender.org/download/) 5.1 or newer for your architecture. On Apple Silicon choose the arm64 build. Save open work before changing extensions.
+2. In **Edit → Preferences → Add-ons**, search for **MCP** by **Blender Lab**. If present, enable it and skip the download.
+3. If missing, follow the **Add-on** section of the official guide linked above. Allow online access when prompted if you agree. Under **Get Extensions**, add `https://lab.blender.org/` as a remote repository, then install **MCP** from Blender Lab.
+4. Expand **MCP** in **Add-ons**. Keep the host on `localhost` and port `9876`. Click **Start MCP Bridge Server**. If you see **Stop MCP Server**, it is already running. Leave Blender open. Auto-start is optional; enable it only if you want the bridge available whenever Blender opens.
+
+The bridge can execute Python with your user permissions. Keep it on loopback, use trusted clients only and stop it when not needed.
+
+### Install the Codex side once
+
+[Astral uv](https://docs.astral.sh/uv/getting-started/installation/) installs the server and its Python dependencies in an isolated environment outside the game. Reuse a working `uv`. If missing, run `brew install uv` on macOS with Homebrew or `winget install --id astral-sh.uv -e` on Windows. Otherwise use Astral’s installer. Reopen the terminal and verify `uv --version`.
+
+With Git installed, run this only if the official server is missing. Keep the quotes and `#subdirectory=mcp` so uv installs the server from Blender Lab’s repository, not a similarly named package.
+
+```sh
+uv tool install 'git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp'
+uv tool list
+```
+
+Register the absolute executable path so [Codex](https://developers.openai.com/codex/mcp/) can launch it even if the desktop app has a different `PATH`. The `add` command sets the user-wide `blender` entry, replacing the old launcher if present. Run it only after `--help` succeeds and only if registration is missing or incorrect.
+
+**macOS / Linux**
+
+```sh
+server="$(uv tool dir --bin)/blender-mcp"
+"$server" --help
+codex mcp add blender -- "$server" --transport stdio
+codex mcp get blender
+```
+
+**Windows PowerShell**
+
+```powershell
+$server = Join-Path (uv tool dir --bin) 'blender-mcp.exe'
+& $server --help
+codex mcp add blender -- "$server" --transport stdio
+codex mcp get blender
+```
+
+Check that the entry is enabled, the command points to the executable and the arguments are `--transport stdio`. For another local MCP client, use that same command and arguments. Do not launch a separate server in Terminal. Restart Codex after registration.
+
+### Verify the connection
+
+In a new local Codex session, check `/mcp` for `blender` and paste:
+
+> Use the local `blender` MCP server’s `execute_blender_code` tool to run only `import bpy; print(bpy.app.version_string, bpy.context.scene.name, len(bpy.context.scene.objects))`. Report the result or the exact error. Do not modify or save the scene.
+
+Compare the returned version, active scene and object count with Blender. A configured entry or a list of tools alone does not prove the bridge works. On the tested Apple Silicon Mac, uv 0.11.23, server 1.0.2 and Blender Lab add-on 1.0.3 returned `5.2.2 LTS Scene 3`. Your values can differ.
+
+### Troubleshooting
+
+- **Timeout or incomplete JSON:** Check `codex mcp get blender` for the old `uvx` launcher. Use the registration step above. If older project notes suggest `get_addon_status` or `get_scene_info`, use the read-only check above instead.
+- **Connection refused or port busy:** On macOS run `lsof -nP -iTCP:9876 -sTCP:LISTEN`. Expect Blender on loopback. If absent, start the bridge. If another instance owns the port, stop its bridge in Preferences before starting the intended one. Do not force-quit Blender.
+- **Executable not found:** Check `uv tool list` and `uv tool dir --bin`, then register the current absolute path and restart Codex. If `codex` itself is missing, see the CLI setup at the top of this guide.
+- **Subscription prompt:** Select the local `blender` server, not the separate Blender Bridge plugin.
 
 Never use `scripts/build_*.py` as installation tests. Some assume a fresh default scene and write existing asset paths. Save a checkpoint before modeling and obtain approval before overwriting assets.
 
