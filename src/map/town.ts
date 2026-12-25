@@ -64,6 +64,18 @@ function batch(parent: T.Object3D, geometry: T.BufferGeometry) {
   return { add, finish };
 }
 
+function split(ways: Way[]) {
+  return ways.filter(isLine).flatMap(way => way.points.slice(1).map(([x, z], index) => {
+    const [a, b] = way.points[index];
+    const len = Math.hypot(x - a, z - b);
+    const r = way === stationRoad && index === way.points.length - 2 ? forecourtWidth / 2 : width(way) / 2;
+    const height = way.road === 'lane' ? .12 : way.ref ? .21 : .15;
+    return { way, a, b, len, u: (x - a) / len, v: (z - b) / len, r, height };
+  })).filter(segment => segment.len > 0);
+}
+
+export const streets = split([...data.ways.filter(way => way.id !== stationRoad.id).map(alignTrack), stationRoad, ...lanes]);
+
 export function buildTown() {
   const scene = new T.Scene();
   const scenery = new T.Group();
@@ -110,36 +122,17 @@ export function buildTown() {
     scene.add(mesh);
   }
 
-  const split = (ways: Way[]) => ways.filter(isLine)
-    .flatMap((way) =>
-      way.points.slice(1).map(([x, z], i) => {
-        const [a, b] = way.points[i];
-        const len = Math.hypot(x - a, z - b);
-        return {
-          way,
-          a,
-          b,
-          len,
-          u: (x - a) / len,
-          v: (z - b) / len,
-          r: way === stationRoad && i === way.points.length - 2
-            ? forecourtWidth / 2 : width(way) / 2,
-        };
-      }),
-    )
-    .filter((s) => s.len > 0);
   // Keep the original order for the seeded scenery outside the edited area.
   const segments = split(data.ways);
   const revised = split([stationRoad, ...lanes]);
-  const streets = split([...data.ways.filter(w => w.id !== stationRoad.id).map(alignTrack), stationRoad, ...lanes]);
-  for (const { way, a, b, len, u, v, r } of streets) {
+  for (const { way, a, b, len, u, v, r, height } of streets) {
     const rail = way.kind === 'rail';
     const major = !!way.ref;
     // Keep a low continuous track bed when illustrative scenery is hidden.
     const underStation = way.id in trackOffsets &&
       Math.abs(stationLocal(a+u*len/2,b+v*len/2)[0]) < trackHalfLength;
     const corridor = way.id in trackOffsets && Math.abs(stationLocal(a,b)[0]) < 470;
-    const y = way.road === 'lane' ? .12 : rail ? (underStation ? .115 : .34) : major ? 0.21 : 0.15;
+    const y = rail ? (underStation ? .115 : .34) : height;
     function strip(
       offset: number,
       height: number,

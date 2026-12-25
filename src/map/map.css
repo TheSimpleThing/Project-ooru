@@ -75,9 +75,17 @@
   accent-color: #186150;
 }
 .town-map nav {
+  max-width: calc(100% - 44px);
   right: 18px;
   bottom: 54px;
   padding: 4px;
+}
+.town-map nav .walk-roads {
+  background: #183e36;
+  color: #fffced;
+}
+.walking-roads :is(header, .markers, footer span, nav button:not(.walk-roads)) {
+  display: none;
 }
 .town-map nav button {
   position: static;

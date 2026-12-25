@@ -1,4 +1,5 @@
 import { createStandWalk } from './stand_walk';
+import { createRoadWalk } from './road_walk';
 import { busId, busViews } from './bus_stand';
 import { createStationView } from './station_view';
 import { createGameMenu, type Screen } from './game_menu';
@@ -55,6 +56,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
       <nav aria-label="Map controls">
         <button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button>
         <button>Overview</button><button>Centre</button>
+        <button class="walk-roads">Walk roads</button>
       </nav>
       <footer><span>Drag to pan · Scroll to zoom</span>
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
@@ -63,6 +65,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
   const controller = new AbortController();
   const { signal } = controller;
   const home = createHomeView(panel, canvas, signal);
+  const roads = createRoadWalk(mount);
   const visitStand = () => navigate('bus-stand');
   const station = createStationView(panel, () => navigate('house'), visitStand);
   const walk = createStandWalk(panel, signal, home.needs, () => navigate('house'), () => {
@@ -127,6 +130,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
     cos = Math.cos(yaw);
   function refresh() {
     if (content.hidden) return;
+    if (roads.active) return roads.frame();
     bus.resize();
     const w = mount.clientWidth,
       h = mount.clientHeight;
@@ -234,9 +238,46 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
     if (town) town.scenery.visible = extra.checked;
     refresh();
   };
-  const [plus, minus, overview, centre] = Array.from(
+  const [plus, minus, overview, centre, walkRoads] = Array.from(
     panel.querySelectorAll<HTMLButtonElement>('nav button'),
   );
+  function stopRoadWalk() {
+    if (roads.active) {
+      x = roads.position.x;
+      z = roads.position.z;
+      mapSelection = select.value = '';
+    }
+    roads.stop();
+    content.classList.remove('walking-roads');
+    walkRoads.disabled = false;
+    walkRoads.textContent = 'Walk roads';
+    walkRoads.title = 'Start on the road nearest the map centre';
+  }
+  walkRoads.onclick = async () => {
+    if (!town) return;
+    if (roads.active) {
+      stopRoadWalk();
+      refresh();
+      return;
+    }
+    walkRoads.disabled = true;
+    content.inert = true;
+    walkRoads.textContent = 'Loading…';
+    try {
+      await roads.start(town.scene, x, z);
+      if (!roads.active) return;
+      drag = undefined;
+      content.classList.add('walking-roads');
+      walkRoads.textContent = 'WASD · Walk  |  M · Back to map';
+      walkRoads.title = 'Back to map';
+    } catch (error) {
+      walkRoads.textContent = 'Retry walking';
+      console.error(error);
+    } finally {
+      content.inert = false;
+      walkRoads.disabled = false;
+    }
+  };
   plus.onclick = () => zoom(0.7);
   minus.onclick = () => zoom(1 / 0.7);
   overview.onclick = () => {
@@ -272,6 +313,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
     }
   }
   function applyScreen() {
+    stopRoadWalk();
     bus.select(-1);
     const previous = screen;
     walk.hide();
@@ -337,6 +379,10 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
   const key = (e: KeyboardEvent) => {
     if (e.target instanceof Element && e.target.closest('.game-over, .kaveri-menu')) return;
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (roads.active && (e.key === 'Escape' || e.code === 'KeyM')) {
+      walkRoads.click();
+      return;
+    }
     if (screen === 'menu') {
       menu.key(e);
       return;
@@ -358,7 +404,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
   canvas.addEventListener(
     'wheel',
     (e) => {
-      if (content.hidden || bus.camera) return;
+      if (content.hidden || bus.camera || roads.active) return;
       e.preventDefault();
       zoom(Math.exp(e.deltaY * 0.0016));
     },
@@ -367,7 +413,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
   canvas.addEventListener(
     'pointerdown',
     (e) => {
-      if (content.hidden || bus.camera) return;
+      if (content.hidden || bus.camera || roads.active) return;
       canvas.setPointerCapture(e.pointerId);
       drag = e;
     },
@@ -396,6 +442,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
   return {
     ready,
     get camera() {
+      if (roads.active) return roads.camera;
       if (screen === 'bus-stand') return walk.camera;
       if (screen === 'station' || station.returning) return station.camera;
       return screen === 'map' ? bus.camera ?? camera : home.camera;
@@ -417,6 +464,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
         const distance = walk.update(dt,input,hour) ?? 0;
         home.update(dt,input,hour,{activity:walk.activity ?? (distance ? 'walking' : 'idle'),distance});
       } else if (screen === 'map' || screen === 'village') {
+        if (roads.active) distance = roads.update(dt, input, home.needs.pace());
         home.update(dt,input,hour,{activity:distance ? 'walking' : 'idle',distance});
       } else home.update(dt,input,hour);
       if (town && bus.camera) bus.update(town.staff);
@@ -428,6 +476,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, set
       return screen === 'map' || screen === 'bus-stand' ? town?.scene : home.scene;
     },
     dispose() {
+      roads.stop();
       controller.abort();
       menu.dispose();
       panel.remove();
