@@ -2,19 +2,19 @@ import {
   ConeGeometry,
   CylinderGeometry,
   BoxGeometry,
-  Color,
   DirectionalLight,
   DoubleSide,
   Group,
-  HemisphereLight,
   Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
   Scene,
 } from 'three/webgpu';
+import { daylight } from '../map/diorama';
 
 export interface VillagePrototypeScene {
   scene: Scene;
+  setLightingTime: (hour: number) => void;
 }
 
 /**
@@ -23,13 +23,7 @@ export interface VillagePrototypeScene {
  */
 export function createVillagePrototypeScene(): VillagePrototypeScene {
   const scene = new Scene();
-  scene.background = new Color(0x8ecae6);
-
-  const hemisphere = new HemisphereLight(0xb8e0ff, 0x4a7c44, 0.55);
-  scene.add(hemisphere);
-
-  const sun = new DirectionalLight(0xfff1d6, 1.1);
-  sun.position.set(14, 22, 10);
+  const sun = new DirectionalLight();
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 1;
@@ -39,7 +33,7 @@ export function createVillagePrototypeScene(): VillagePrototypeScene {
   sun.shadow.camera.right = shadowExtent;
   sun.shadow.camera.top = shadowExtent;
   sun.shadow.camera.bottom = -shadowExtent;
-  scene.add(sun);
+  const setLightingTime = daylight(scene, false, sun);
 
   const ground = new Mesh(
     new PlaneGeometry(48, 48),
@@ -57,7 +51,7 @@ export function createVillagePrototypeScene(): VillagePrototypeScene {
   tree.position.set(5, 0, -3);
   scene.add(tree);
 
-  return { scene };
+  return { scene, setLightingTime };
 }
 
 function createHouse(): Group {

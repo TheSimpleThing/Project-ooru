@@ -59,7 +59,7 @@ export class Application {
     );
     this.renderer = renderer;
 
-    const { scene } = createVillagePrototypeScene();
+    const { scene, setLightingTime } = createVillagePrototypeScene();
     this.scene = scene;
     window.addEventListener('hashchange', this.loadVillageHouse);
     await this.loadVillageHouse();
@@ -70,7 +70,7 @@ export class Application {
     this.camera = createIsometricCamera(width, height);
     updateIsometricCameraFollow(this.camera, this.player.root.position);
 
-    this.map = createMapView(this.mount, renderer.domElement);
+    this.map = createMapView(this.mount, renderer.domElement, setLightingTime);
     await this.map.ready;
     this.movementInput.attach();
     window.addEventListener('resize', this.onResize);

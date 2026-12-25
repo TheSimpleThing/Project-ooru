@@ -37,7 +37,7 @@ const priority = [
 const order = (name: string) =>
   priority.includes(name) ? priority.indexOf(name) : 99;
 
-export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement) {
+export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement, setVillageTime: (hour: number) => void) {
   const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 26000);
   const panel = document.createElement('section');
   panel.className = 'town-map';
@@ -46,12 +46,12 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement) {
       <button class="menu-link">Menu</button>
       <button class="map-toggle"></button>
     </div>
+    <div class="world-clock" hidden><time></time><small></small></div>
     <div class="map-content" hidden>
       <header><small>மோகனூர் &nbsp; / &nbsp; TAMIL NADU</small><strong>Mohanur</strong>
       <select aria-label="Go to place"><option value="">Explore places</option></select>
       <label><input type="checkbox" checked> Illustrative scenery</label></header>
       <div class="markers"></div>
-      <div class="world-clock"><time>8:00 AM</time><small>Morning</small></div>
       <nav aria-label="Map controls">
         <button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button>
         <button>Overview</button><button>Centre</button>
@@ -87,8 +87,9 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement) {
   const content = panel.querySelector<HTMLElement>('.map-content')!;
   const select = panel.querySelector('select')!;
   const extra = panel.querySelector('input')!;
-  const mapClockTime = panel.querySelector<HTMLElement>('.map-content .world-clock time')!;
-  const mapClockPeriod = panel.querySelector<HTMLElement>('.map-content .world-clock small')!;
+  const mapClock = panel.querySelector<HTMLElement>(':scope > .world-clock')!;
+  const mapClockTime = mapClock.querySelector('time')!;
+  const mapClockPeriod = mapClock.querySelector('small')!;
   const places = [
     neighbourhood,
     ...data.places.map((p) =>
@@ -298,7 +299,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement) {
     if (screen === 'house' && previous === 'bus-stand') return home.arriveByCar();
     if (screen === 'house' && station.atStation && town) {
       town.scenery.visible = true;
-      town.setLightingTime(9);
+      town.setLightingTime(worldHour());
       station.driveHome(() => {
         station.controls.hidden = true;
         void home.arriveByCar();
@@ -309,7 +310,7 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement) {
       home.hide();
       town ??= buildTown();
       town.scenery.visible = true;
-      town.setLightingTime(9);
+      town.setLightingTime(worldHour());
       return station.show(town.scene);
     }
     if (screen === 'map') {
@@ -401,22 +402,24 @@ export function createMapView(mount: HTMLElement, canvas: HTMLCanvasElement) {
     },
     update(dt: number, input: Parameters<typeof home.update>[1], distance = 0) {
       const hour = worldHour();
+      mapClock.hidden = !(screen === 'map' || screen === 'village' || screen === 'station' || station.returning || walk.scene);
+      const clock = clockLabel(hour);
+      if (mapClockTime.textContent !== clock.time) mapClockTime.textContent = clock.time;
+      if (mapClockPeriod.textContent !== clock.period) mapClockPeriod.textContent = clock.period;
+      if (screen === 'village') setVillageTime(hour);
+      town?.setLightingTime(bus.night ? 21 : hour);
       if (screen === 'station' || station.returning) {
         const driving = station.driving;
-        const distance = station.update(dt,input) ?? 0;
+        const distance = station.update(dt,input,hour) ?? 0;
         return home.update(dt,input,hour,{activity:driving ? 'driving' : distance ? 'walking' : 'idle', distance});
       }
-      town?.setLightingTime(bus.night ? 21 : hour);
       if (screen === 'bus-stand') {
-        const distance = walk.update(dt,input) ?? 0;
+        const distance = walk.update(dt,input,hour) ?? 0;
         home.update(dt,input,hour,{activity:walk.activity ?? (distance ? 'walking' : 'idle'),distance});
       } else if (screen === 'map' || screen === 'village') {
         home.update(dt,input,hour,{activity:distance ? 'walking' : 'idle',distance});
       } else home.update(dt,input,hour);
       if (town && bus.camera) bus.update(town.staff);
-      const clock = clockLabel(hour);
-      if (mapClockTime.textContent !== clock.time) mapClockTime.textContent = clock.time;
-      if (mapClockPeriod.textContent !== clock.period) mapClockPeriod.textContent = clock.period;
     },
     get scene() {
       if (screen === 'bus-stand' && walk.scene) return walk.scene;

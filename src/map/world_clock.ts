@@ -1,6 +1,8 @@
 // Elapsed time keeps the clock running during menus and background-tab throttling.
 // Start at 8 AM. Each 30 real seconds advances one game hour.
 const startedAt = performance.now();
+export const secondsPerHour = 30;
+export const sleepHoursPerSecond = 2;
 const clockKey = 'ooru.clock.v1';
 let sleptHours = 0;
 try {
@@ -23,7 +25,7 @@ export function advanceSleep(hours: number) {
 }
 
 export function elapsedHours(now = performance.now()) {
-  return sleptHours + (now - startedAt) / 30_000;
+  return sleptHours + (now - startedAt) / (secondsPerHour * 1000);
 }
 
 export function worldHour(now = performance.now()) {

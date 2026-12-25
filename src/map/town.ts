@@ -2,6 +2,7 @@ import { addBusStand, inBusStand } from './bus_stand';
 import { addMapStation, alignTrack, forecourtWidth, stationLocal, trackHalfLength, trackOffsets } from './railway';
 import { addNeighbourhood, inNeighbourhood, lanes, stationRoad } from './nehru_nagar';
 import { daylight, palette } from './diorama';
+import { worldHour } from './world_clock';
 import * as T from 'three/webgpu';
 import { addLandmarks } from './landmarks';
 import data from './mohanur.json';
@@ -69,7 +70,7 @@ export function buildTown() {
   const skyTime = daylight(scene, false);
   const { staff, update: busTime } = addBusStand(scenery);
   const setLightingTime = (hour: number) => busTime(skyTime(hour));
-  setLightingTime(8);
+  setLightingTime(worldHour());
   scene.add(scenery);
   void addMapStation(scenery).catch(error => console.error('Map station unavailable', error));
   const blocks = batch(scene, new T.BoxGeometry());
