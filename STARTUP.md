@@ -84,6 +84,32 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -c "from defusedxml import ElementTree"
 ```
 
+### Unreal Engine 5.9 and Codex on macOS (optional)
+
+Only follow this section for Unreal work. The browser game and Blender do not need Xcode or Unreal. Reuse an existing Epic Games Launcher installation and check free space with `df -h .` before downloading components.
+
+**Check the Mac toolchain.** Unreal needs the full Xcode app and Apple's Metal compiler for shaders. In Terminal run:
+
+```sh
+xcode-select -p
+xcodebuild -version
+xcodebuild -checkFirstLaunchStatus
+xcrun metal --version
+```
+
+1. If Xcode is missing, install it from the Mac App Store. Open it, review the licence and finish first-launch setup. No mobile simulators are needed for a Mac-only project.
+2. If the active path is `/Library/Developer/CommandLineTools`, select the installed Xcode under **Xcode → Settings → Locations → Command Line Tools**. For a standard installation the developer path should be `/Applications/Xcode.app/Contents/Developer`.
+3. If `xcrun metal --version` reports a missing toolchain, run `xcodebuild -downloadComponent MetalToolchain` and repeat the checks. `xcrun --find metal` alone can find a launcher even without the compiler.
+
+**Connect the editor.** Install Unreal Engine 5.9 from Epic Games Launcher → Unreal Engine → Library if needed. Open a trusted `.uproject` in Unreal Editor, not just the Launcher. If you have no project, create a blank Blueprint project outside this repository for testing.
+
+1. In **Edit → Plugins**, check **Unreal MCP** and enable **All Toolsets** for the full tool collection, or choose only the toolsets you need. Restart the editor if prompted. [Epic's experimental MCP server](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor) runs inside the editor. Keep it on loopback because it has no authentication.
+2. In **Edit → Editor Preferences → Agentic Workflows → Model Context Protocol**, check **Auto Start Server**, port `8000` and path `/mcp`. For manual startup, use `ModelContextProtocol.StartServer` in the editor console. If the port is occupied, choose a free port and match it in Codex.
+3. Run `codex mcp get unreal-mcp`. If missing, register it once with `codex mcp add unreal-mcp --url http://127.0.0.1:8000/mcp`. Preserve custom settings and the separate `blender` entry. Restart Codex with the editor open.
+4. Ask Codex: **Use unreal-mcp to call list_toolsets and report the available toolsets without editing anything.** A successful response verifies the connection. With tool search enabled, seeing only four discovery and dispatch tools is normal.
+
+If the connection is refused, check `lsof -nP -iTCP:8000 -sTCP:LISTEN`. Confirm the intended editor owns the port, then reconnect Codex. To stop the server without closing the project, enter `ModelContextProtocol.StopServer` in the editor console.
+
 ## 5. Future changes
 
 After setup, follow the [mandatory pull request workflow](AGENTS.md). Create a topic branch for each task, commit and run `npm run push:review`. GitHub handles PR creation remotely. No local hook is required. Send the owner the PR link and leave merging to them.
