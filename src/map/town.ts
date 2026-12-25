@@ -5,6 +5,7 @@ import { daylight, palette } from './diorama';
 import { worldHour } from './world_clock';
 import * as T from 'three/webgpu';
 import { addLandmarks } from './landmarks';
+import { addBoards, roadsideSites } from './construction_boards';
 import data from './mohanur.json';
 
 type Way = (typeof data.ways)[number];
@@ -78,6 +79,8 @@ export const streets = split([...data.ways.filter(way => way.id !== stationRoad.
 
 export function buildTown() {
   const scene = new T.Scene();
+  const sites = roadsideSites(streets);
+  addBoards(scene, sites);
   const scenery = new T.Group();
   const skyTime = daylight(scene, false);
   const { staff, update: busTime } = addBusStand(scenery);
@@ -335,5 +338,5 @@ export function buildTown() {
   details.finish();
   shade.finish();
   crowns.finish();
-  return { scene, scenery, setLightingTime, staff };
+  return { scene, scenery, setLightingTime, staff, sites };
 }

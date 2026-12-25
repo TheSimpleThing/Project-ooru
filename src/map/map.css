@@ -84,6 +84,19 @@
   background: #183e36;
   color: #fffced;
 }
+.town-map .street-site {
+  bottom: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  background: #183e36;
+  color: #fffced;
+}
+.town-map .street-site:disabled {
+  cursor: default;
+  background: #ffedc0;
+  color: #723621;
+}
 .walking-roads :is(header, .markers, footer span, nav button:not(.walk-roads)) {
   display: none;
 }
