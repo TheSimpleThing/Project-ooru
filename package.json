@@ -16,9 +16,9 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "@fontsource/noto-sans-tamil": "5.3.1",
+    "@fontsource/noto-sans-tamil": "6.0.0",
     "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   }
 }
